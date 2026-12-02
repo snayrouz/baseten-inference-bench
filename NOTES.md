@@ -85,3 +85,15 @@ Sources: [overview](https://docs.baseten.co/overview),
 - Hosts a cloud runner needs: `inference.baseten.co`, `api.baseten.co`,
   `app.baseten.co` (truss uses GraphQL there), `*.api.baseten.co` (per-model
   endpoints) and S3 (`*.s3.amazonaws.com`) for the truss upload.
+- **Sandbox runner.** A Baseten Sandbox (Python App image, 2 vCPU / 4 GiB,
+  Oregon) runs the harness inside Baseten's network. Short chat at 0.2 req/s
+  from the sandbox: TTFT p50 0.20 s, p95 0.24 s; from the external workspace:
+  p50 0.20 s, p95 0.29 s. The network path mainly affects the tail and the
+  first request. Sandbox tokens come from `POST /v1/token` with
+  `{"scopes": ["sandboxes"]}` and last two hours.
+
+## Status (paused 2026-12-02)
+
+M2 done at low rate. Waiting on account verification (15 → 120 RPM) and
+dedicated GPU enablement. Planned next: model comparison, reasoning effort
+sweep and session-affinity cache study on Model APIs, run from the sandbox.
