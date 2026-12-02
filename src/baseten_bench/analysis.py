@@ -69,6 +69,8 @@ def level_metrics(recs: list[dict], pricing: dict[str, Any], slo: SLO) -> dict[s
         cpm = None
     return {
         "requests": len(recs), "ok": len(ok), "error_rate": error_rate(len(recs) - len(ok), len(recs)),
+        "rate_limited": sum(1 for r in recs if r.get("rate_limited")),
+        "content_tokens_seen": sum(1 for r in ok if r.get("first_content_s") is not None),
         "usage_missing": sum(1 for r in ok if r.get("usage_missing")),
         "ttft_p50": ttft["p50"], "ttft_p95": ttft["p95"], "ttft_p99": ttft["p99"],
         "tpot_p50": tpot["p50"], "tpot_p95": tpot["p95"], "tpot_p99": tpot["p99"],

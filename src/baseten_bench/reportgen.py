@@ -18,9 +18,9 @@ from .analysis import SLO, aggregate, cheapest_by_level, crossovers
 from .common.report import fmt, line_chart, markdown_table
 from .common.store import _expand, read_jsonl
 
-COLS = ["target", "level", "ok", "error_rate", "ttft_p50", "ttft_p95", "ttft_p99", "tpot_p50",
+COLS = ["target", "level", "ok", "error_rate", "rate_limited", "ttft_p50", "ttft_p95", "ttft_p99", "tpot_p50",
         "tpot_p95", "agg_output_tps", "goodput_rps", "cost_per_m_output", "client_saturated"]
-HEAD = {"level": "load", "ok": "ok reqs", "error_rate": "err", "ttft_p50": "TTFT p50 s",
+HEAD = {"level": "load", "ok": "ok reqs", "error_rate": "err", "rate_limited": "429s", "ttft_p50": "TTFT p50 s",
         "ttft_p95": "TTFT p95 s", "ttft_p99": "TTFT p99 s", "tpot_p50": "ITL p50 s",
         "tpot_p95": "ITL p95 s", "agg_output_tps": "agg tok/s", "goodput_rps": "goodput rps",
         "cost_per_m_output": "$ / 1M out", "client_saturated": "client sat."}

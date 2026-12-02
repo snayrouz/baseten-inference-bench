@@ -61,3 +61,19 @@ Sources: [overview](https://docs.baseten.co/overview),
 - **TODO** Body schema for `PATCH .../autoscaling_settings`. `min_replica: 0` is assumed. Teardown defaults to `deactivate`, which needs no body.
 - **TODO** Whether dedicated Engine-Builder deployments honour `stream_options.include_usage`. The recorder flags any run where usage is missing.
 - **TODO** Per-minute rate limits on the account. The open-loop sweep stops a level early on sustained 429s.
+
+## Findings from the first real run (2026-12-02)
+
+- **Account rate limit.** Response headers on this account show
+  `x-ratelimit-limit-requests: 15` (per minute) and
+  `x-ratelimit-limit-tokens: 100000`. The first 429 came on the 10th request,
+  about 8 s into a concurrency-1 run, so a concurrency sweep on the Model API
+  measures the account quota rather than the service. 429s are now recorded
+  as `rate_limited` and shown in their own report column. Concurrency sweeps
+  wait until the limit is raised; until then only low-rate open-loop runs are
+  meaningful.
+- **Reasoning budget.** With default settings, `openai/gpt-oss-120b` spent all
+  128 `max_tokens` on reasoning and produced no visible content
+  (`finish_reason: length`). The target now sends the documented
+  `reasoning_effort: low`. `usage.completion_tokens_details.reasoning_tokens`
+  is recorded per request.

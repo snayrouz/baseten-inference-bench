@@ -9,3 +9,5 @@ pricing:
   input_per_m: 0.10
   output_per_m: 0.50
   source: config/prices-2026-12-02.yaml
+extra_body:
+  reasoning_effort: low   # documented values: none|minimal|low|medium|high|xhigh|max

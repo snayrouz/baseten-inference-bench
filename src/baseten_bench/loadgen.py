@@ -125,7 +125,9 @@ async def stream_one(target: Target, prompt: P.Prompt, epoch: float, timeout: fl
         rec["incomplete_stream"] = not done and rec["finish_reason"] is None
         if rec["incomplete_stream"] and not rec["error"]:
             rec["error"] = "stream ended without [DONE] or finish_reason"
+    rec["rate_limited"] = rec["status"] == 429
     rec["output_tokens"] = (rec["usage"] or {}).get("completion_tokens")
+    rec["reasoning_tokens"] = ((rec["usage"] or {}).get("completion_tokens_details") or {}).get("reasoning_tokens")
     rec["input_tokens"] = (rec["usage"] or {}).get("prompt_tokens")
     rec["ok"] = rec["status"] == 200 and not rec["error"]
     return rec
@@ -291,8 +293,9 @@ async def run_target(target: Target, cfg: RunConfig, store: JsonlStore, guard: B
         lag_p95 = percentile(mon.lags, 95)
         disp_p95 = percentile(lags, 95) if lags else None
         errors = sum(1 for r in recs if not r["ok"])
+        limited = sum(1 for r in recs if r.get("rate_limited"))
         summary = {"type": "level", **common, "prompt_set": cfg.prompt_set, "level": level,
-                   "requests": len(recs), "errors": errors, "dropped": dropped,
+                   "requests": len(recs), "errors": errors, "rate_limited": limited, "dropped": dropped,
                    "measure_wall_s": meas_wall, "loop_lag_p95_s": lag_p95,
                    "loop_lag_max_s": max(mon.lags) if mon.lags else None,
                    "client_cpu_util": mon.cpu_util, "dispatch_lag_p95_s": disp_p95,
@@ -304,6 +307,7 @@ async def run_target(target: Target, cfg: RunConfig, store: JsonlStore, guard: B
             f"wall={meas_wall:.1f}s, spend=${ctx['actual_usd']:.4f}"
             + (f", CLIENT SATURATED: {summary['saturation']}" if summary["saturation"] else ""))
         if recs and errors / len(recs) >= cfg.abort_error_rate:
-            log(f"  stopping sweep: error rate {errors / len(recs):.0%} at level {level}")
+            why = "account rate limit (HTTP 429)" if limited >= errors / 2 else "errors"
+            log(f"  stopping sweep: {errors / len(recs):.0%} failed at level {level}, mostly {why}")
             break
     return summaries

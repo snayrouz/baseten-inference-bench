@@ -305,3 +305,11 @@ def test_run_tears_down_in_finally_even_on_failure(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError):
         cli.main(["run", "--target", str(t), "--levels", "1"])
     assert called == {"action": "deactivate"}
+
+
+def test_rate_limits_are_recorded_separately(tmp_path):
+    cfg = RunConfig(levels=[4], requests_per_level=8, warmup=0, cold_start=False)
+    summaries, _ = _run({"ttft_s": 0.1, "itl_s": 0, "max_concurrency": 1}, cfg, tmp=tmp_path)
+    recs = [r for r in read_jsonl(tmp_path / "r.jsonl") if r.get("phase") == "measure"]
+    assert summaries[0]["rate_limited"] == sum(r["rate_limited"] for r in recs) > 0
+    assert aggregate(read_jsonl(tmp_path / "r.jsonl"))[0]["rate_limited"] > 0
