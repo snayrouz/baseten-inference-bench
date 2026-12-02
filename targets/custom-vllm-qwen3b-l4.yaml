@@ -1,0 +1,14 @@
+# Same model and GPU on a custom Docker server running vLLM (deploy/custom-vllm-qwen3b).
+name: custom-vllm-qwen3b-l4
+kind: custom_server
+base_url: https://model-REPLACE_MODEL_ID.api.baseten.co/environments/production/sync/v1
+model: Qwen/Qwen2.5-3B-Instruct
+api_key_env: BASETEN_API_KEY
+pricing:
+  mode: gpu_hour
+  gpu: L4
+  price_per_hour: 0.8484
+  replicas: 1
+  source: config/prices-2026-12-02.yaml
+baseten:
+  model_id: REPLACE_MODEL_ID

@@ -7,7 +7,7 @@ test:            ## unit + integration tests against local fakes
 	$(PY) -m pytest
 
 test-offline:    ## same, inside a network namespace with only loopback (Linux)
-	unshare -rn sh -c 'ip link set lo up && $(PY) -m pytest'
+	scripts/offline.sh $(PY) -m pytest
 
 smoke:           ## one-command fake end-to-end run
 	$(PY) -m baseten_bench.smoke results/smoke

@@ -1,0 +1,16 @@
+# Dedicated deployment from deploy/dedicated-engine-qwen3b/config.yaml (Engine-Builder-LLM).
+# Fill in model_id after deploying; teardown reads results/created_resources.jsonl.
+name: dedicated-engine-qwen3b-l4
+kind: dedicated
+base_url: https://model-REPLACE_MODEL_ID.api.baseten.co/environments/production/sync/v1
+model: Qwen2.5-3B-Instruct
+api_key_env: BASETEN_API_KEY
+pricing:
+  mode: gpu_hour
+  gpu: L4
+  price_per_hour: 0.8484
+  replicas: 1
+  source: config/prices-2026-12-02.yaml
+baseten:
+  model_id: REPLACE_MODEL_ID
+  region: as shown on the deployment page

@@ -1,0 +1,16 @@
+# Public list prices read from https://www.baseten.co/pricing/ on 2026-12-02.
+# Re-check before every real run; target files copy the numbers they use.
+retrieved: 2026-12-02
+source: https://www.baseten.co/pricing/
+gpu_per_hour_usd:          # dedicated inference, billed per minute
+  T4: 0.6312
+  L4: 0.8484
+  A10G: 1.2072
+  A100: 4.00
+  H100_MIG: 3.75
+  H100: 6.50
+  B200: 9.98
+model_api_per_million_usd: # input / output
+  openai/gpt-oss-120b: {input: 0.10, output: 0.50}
+  deepseek-ai/DeepSeek-V4-Flash-0731: {input: 0.13, output: 0.26}
+  zai-org/GLM-5.3-Flash: {input: 0.15, output: 0.50}
