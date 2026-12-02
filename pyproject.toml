@@ -1,0 +1,28 @@
+[project]
+name = "baseten-inference-bench"
+version = "0.1.0"
+description = "Load generator, latency metrics and GPU cost model for OpenAI-compatible LLM endpoints on Baseten"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []  # the harness itself is standard library only
+
+[project.optional-dependencies]
+report = ["matplotlib>=3.7"]
+config = ["pyyaml>=6"]
+dev = ["pytest>=7", "matplotlib>=3.7", "pyyaml>=6"]
+
+[project.scripts]
+bench = "baseten_bench.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-q"
