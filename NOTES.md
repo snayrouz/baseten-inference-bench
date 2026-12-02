@@ -77,3 +77,11 @@ Sources: [overview](https://docs.baseten.co/overview),
   (`finish_reason: length`). The target now sends the documented
   `reasoning_effort: low`. `usage.completion_tokens_details.reasoning_tokens`
   is recorded per request.
+- **Custom deployments disabled.** `truss push` (0.18.44, auth from
+  `BASETEN_TRUSS_AUTH_API_KEY` / `BASETEN_TRUSS_AUTH_REMOTE_URL`, no
+  `~/.trussrc`) reached the API for both the vLLM custom server and the
+  Engine-Builder config and was refused with "account does not support
+  deploying custom models". Support has to enable this. Nothing was created.
+- Hosts a cloud runner needs: `inference.baseten.co`, `api.baseten.co`,
+  `app.baseten.co` (truss uses GraphQL there), `*.api.baseten.co` (per-model
+  endpoints) and S3 (`*.s3.amazonaws.com`) for the truss upload.

@@ -97,6 +97,14 @@ def cmd_teardown(a: argparse.Namespace) -> int:
     return 1 if any(r["error"] for r in res) else 0
 
 
+def cmd_deploy(a: argparse.Namespace) -> int:
+    from .deploy import deploy
+    guard = BudgetGuard(ledger_path=LEDGER, approved=a.approve_spend or None)
+    resolved = deploy(a.config, a.target, guard, a.est_hours)
+    print(f"deployed; resolved target -> {resolved} (recorded in results/created_resources.jsonl)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="bench", description="Streaming LLM load generator and cost model")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -137,6 +145,13 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("teardown", help="deactivate or delete deployments this project created")
     p.add_argument("--action", default="deactivate", choices=["deactivate", "delete"])
     p.set_defaults(fn=cmd_teardown)
+
+    p = sub.add_parser("deploy", help="truss push a config, record it for teardown")
+    p.add_argument("--config", required=True, help="directory holding config.yaml")
+    p.add_argument("--target", required=True, help="target template with REPLACE_MODEL_ID")
+    p.add_argument("--est-hours", type=float, default=0.75)
+    p.add_argument("--approve-spend", action="store_true")
+    p.set_defaults(fn=cmd_deploy)
 
     p = sub.add_parser("register", help="record a deployment you created so teardown can find it")
     p.add_argument("--model-id", required=True)

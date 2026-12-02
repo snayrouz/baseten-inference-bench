@@ -1,20 +1,30 @@
-# Engine-Builder-LLM (TensorRT-LLM) deployment of Qwen2.5-3B-Instruct on one L4.
-# Field layout follows https://docs.baseten.co/engines/engine-builder-llm/overview
-# Not deployed until approved: an L4 bills while a replica is up.
+model_metadata:
+  tags:
+  - openai-compatible
 model_name: qwen2.5-3b-engine-bench
+python_version: py313
 resources:
   accelerator: L4
+  cpu: '1'
+  memory: 10Gi
   use_gpu: true
+runtime:
+  health_checks:
+    restart_threshold_seconds: 60
+    stop_traffic_threshold_seconds: 30
+  is_websocket_endpoint: false
+  transport:
+    kind: http
 trt_llm:
   build:
     base_model: decoder
     checkpoint_repository:
-      source: HF
       repo: Qwen/Qwen2.5-3B-Instruct
       revision: main
-    max_seq_len: 8192
+      source: HF
     max_batch_size: 256
     max_num_tokens: 4096
+    max_seq_len: 8192
     quantization_type: fp8
     tensor_parallel_count: 1
   runtime:

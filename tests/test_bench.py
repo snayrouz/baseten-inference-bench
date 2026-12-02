@@ -313,3 +313,12 @@ def test_rate_limits_are_recorded_separately(tmp_path):
     recs = [r for r in read_jsonl(tmp_path / "r.jsonl") if r.get("phase") == "measure"]
     assert summaries[0]["rate_limited"] == sum(r["rate_limited"] for r in recs) > 0
     assert aggregate(read_jsonl(tmp_path / "r.jsonl"))[0]["rate_limited"] > 0
+
+
+def test_deploy_id_parsing():
+    from baseten_bench.deploy import _ids
+    assert _ids('noise\n{"model_id": "abc1234", "model_version_id": "dep9876"}\n') == ("abc1234", "dep9876")
+    assert _ids("see https://model-qq11ww22.api.baseten.co/deployments/zz99xx88/x") == ("qq11ww22", "zz99xx88")
+    assert _ids("nothing here") == (None, None)
+    multi = 'Pushing...\n{\n  "model_id": "m1x2y3z4",\n  "model_version_id": "v9w8u7t6",\n  "is_draft": false\n}\n'
+    assert _ids(multi) == ("m1x2y3z4", "v9w8u7t6")
